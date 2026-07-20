@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Event Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: #f5f5f5;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+        }
+
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .event-card img {
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+
+        .auth-body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .auth-title {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .dashboard-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            min-width: 250px;
+            max-width: 250px;
+            background: #343a40;
+            color: #fff;
+            transition: all 0.3s;
+        }
+
+        .sidebar .sidebar-header {
+            padding: 20px;
+            background: #2c3136;
+        }
+
+        .sidebar ul.components {
+            padding: 20px 0;
+        }
+
+        .sidebar ul li a {
+            padding: 10px 20px;
+            display: block;
+            color: #adb5bd;
+            text-decoration: none;
+        }
+
+        .sidebar ul li a:hover {
+            color: #fff;
+            background: #495057;
+        }
+
+        .sidebar ul li.active > a {
+            color: #fff;
+            background: var(--primary-color);
+        }
+
+        #content {
+            width: 100%;
+            padding: 20px;
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .active-page {
+            display: block;
+        }
+
+        .stats-card {
+            border-radius: 10px;
+            color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stats-card i {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+
+        .event-type-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .notification-item {
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .notification-unread {
+            border-left-color: var(--danger-color);
+            background: #fff5f5;
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2rem;
+            }
+            
+            .sidebar {
+                min-width: 80px;
+                max-width: 80px;
+                text-align: center;
+            }
+            
+            .sidebar .sidebar-header h3 {
+                display: none;
+            }
+            
+            .sidebar ul li a {
+                padding: 10px;
+                font-size: 0.85em;
+            }
+            
+            .sidebar ul li a i {
+                margin-right: 0;
+                display: block;
+                font-size: 1.5em;
+                margin-bottom: 5px;
+            }
+            
+            .sidebar ul li a span {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="showPage('home')">
+                <i class="fas fa-calendar-alt me-2"></i>College Events
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('home')">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('events')">Events</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('about')">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('contact')">Contact</a></li>
+                </ul>
+                <ul class="navbar-nav ms-auto" id="authNav">
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('login')">Login</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('register')">Register</a></li>
+                </ul>
+                <ul class="navbar-nav ms-auto" id="userNav" style="display: none;">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i> <span id="userName">User</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="showPage('userDashboard')">Dashboard</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showPage('notifications')">Notifications</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="logout()">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home" class="page active-page">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container text-center">
+                <h1 class="display-4 fw-bold">Welcome to College Event Management</h1>
+                <p class="lead">Discover, Create and Manage College Events</p>
+                <a href="#" class="btn btn-light btn-lg mt-3" onclick="showPage('events')">Explore Events</a>
+            </div>
+        </section>
+
+        <!-- Featured Events -->
+        <section class="py-5">
+            <div class="container">
+                <h2 class="text-center mb-5">Upcoming Events</h2>
+                <div class="row" id="featuredEvents">
+                    <!-- Events will be loaded by JavaScript -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- About Page -->
+    <div id="about" class="page">
+        <div class="container mt-5">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <h1>About College Event Management System</h1>
+                    <p class="lead">Streamlining event management for educational institutions.</p>
+                    
+                    <div class="card mt-4">
+                        <div class="card-body">
+                            <h3>Our Mission</h3>
+                            <p>To provide a comprehensive platform for managing all college events efficiently, from cultural festivals to technical symposiums.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-4">
+                        <div class="card-body">
+                            <h3>Features</h3>
+                            <ul>
+                                <li>Event creation and management</li>
+                                <li>Online registration and ticketing</li>
+                                <li>Role-based access for students, organizers, and administrators</li>
+                                <li>Real-time notifications</li>
+                                <li>Attendance tracking</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Page -->
+    <div id="contact" class="page">
+        <div class="container mt-5">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <h1>Contact Us</h1>
+                    <p class="lead">Have questions? We'd love to hear from you.</p>
+                    
+                    <div class="card mt-4">
+                        <div class="card-body">
+                            <form id="contactForm">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Your Name</label>
+                                    <input type="text" class="form-control" id="name" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="email" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="subject" class="form-label">Subject</label>
+                                    <input type="text" class="form-control" id="subject" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="message" class="form-label">Message</label>
+                                    <textarea class="form-control" id="message" rows="5" required></textarea>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">Send Message</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Events Page -->
+    <div id="events" class="page">
+        <div class="container mt-4">
+            <div class="row">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1>College Events</h1>
+                        <div id="createEventBtn" style="display: none;">
+                            <button class="btn btn-primary" onclick="showPage('createEvent')">Create Event</button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Section -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Event Type</label>
+                                    <select class="form-select" id="eventTypeFilter">
+                                        <option value="">All Types</option>
+                                        <option value="technical">Technical</option>
+                                        <option value="cultural">Cultural</option>
+                                        <option value="sports">Sports</option>
+                                        <option value="workshop">Workshop</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Date Range</label>
+                                    <input type="date" class="form-control" id="dateFilter">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Search</label>
+                                    <input type="text" class="form-control" id="searchFilter" placeholder="Search events...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Events Grid -->
+                    <div class="row" id="eventsGrid">
+                        <!-- Events loaded by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Details Page -->
+    <div id="eventDetails" class="page">
+        <div class="container mt-4">
+            <div class="row">
+                <div class="col-12">
+                    <button class="btn btn-secondary mb-3" onclick="showPage('events')">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Events
+                    </button>
+                    
+                    <div class="card">
+                        <div class="row g-0">
+                            <div class="col-md-5">
+                                <img id="eventDetailImage" src="https://via.placeholder.com/500x300" class="img-fluid rounded-start" alt="Event Image">
+                            </div>
+                            <div class="col-md-7">
+                                <div class="card-body">
+                                    <h2 class="card-title" id="eventDetailTitle">Event Title</h2>
+                                    <p class="card-text" id="eventDetailDescription">Event description goes here.</p>
+                                    <div class="mb-2">
+                                        <i class="fas fa-calendar me-2 text-primary"></i>
+                                        <span id="eventDetailDate">Date: </span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <i class="fas fa-clock me-2 text-primary"></i>
+                                        <span id="eventDetailTime">Time: </span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <i class="fas fa-map-marker-alt me-2 text-primary"></i>
+                                        <span id="eventDetailVenue">Venue: </span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <i class="fas fa-users me-2 text-primary"></i>
+                                        <span id="eventDetailParticipants">Participants: </span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-primary" id="eventDetailType">Technical</span>
+                                        <button class="btn btn-success" id="registerBtn" onclick="registerForEvent()">Register for Event</button>
+                                        <button class="btn btn-warning" id="editEventBtn" style="display: none;" onclick="showPage('editEvent')">Edit Event</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Event Page -->
+    <div id="createEvent" class="page">
+        <div class="container mt-4">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <button class="btn btn-secondary mb-3" onclick="showPage('events')">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Events
+                    </button>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Create New Event</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="createEventForm">
+                                <div class="mb-3">
+                                    <label for="eventTitle" class="form-label">Event Title</label>
+                                    <input type="text" class="form-control" id="eventTitle" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="eventDescription" class="form-label">Event Description</label>
+                                    <textarea class="form-control" id="eventDescription" rows="4" required></textarea>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="eventType" class="form-label">Event Type</label>
+                                        <select class="form-select" id="eventType" required>
+                                            <option value="">Select Type</option>
+                                            <option value="technical">Technical</option>
+                                            <option value="cultural">Cultural</option>
+                                            <option value="sports">Sports</option>
+                                            <option value="workshop">Workshop</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="maxParticipants" class="form-label">Max Participants</label>
+                                        <input type="number" class="form-control" id="maxParticipants" min="1">
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="eventDate" class="form-label">Event Date</label>
+                                        <input type="date" class="form-control" id="eventDate" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="eventTime" class="form-label">Event Time</label>
+                                        <input type="time" class="form-control" id="eventTime" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="eventVenue" class="form-label">Venue</label>
+                                    <input type="text" class="form-control" id="eventVenue" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="eventImage" class="form-label">Event Image URL</label>
+                                    <input type="url" class="form-control" id="eventImage" placeholder="https://example.com/image.jpg">
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">Create Event</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Event Page -->
+    <div id="editEvent" class="page">
+        <div class="container mt-4">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <button class="btn btn-secondary mb-3" onclick="showPage('eventDetails')">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Event
+                    </button>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Edit Event</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="editEventForm">
+                                <div class="mb-3">
+                                    <label for="editEventTitle" class="form-label">Event Title</label>
+                                    <input type="text" class="form-control" id="editEventTitle" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="editEventDescription" class="form-label">Event Description</label>
+                                    <textarea class="form-control" id="editEventDescription" rows="4" required></textarea>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="editEventType" class="form-label">Event Type</label>
+                                        <select class="form-select" id="editEventType" required>
+                                            <option value="">Select Type</option>
+                                            <option value="technical">Technical</option>
+                                            <option value="cultural">Cultural</option>
+                                            <option value="sports">Sports</option>
+                                            <option value="workshop">Workshop</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="editMaxParticipants" class="form-label">Max Participants</label>
+                                        <input type="number" class="form-control" id="editMaxParticipants" min="1">
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="editEventDate" class="form-label">Event Date</label>
+                                        <input type="date" class="form-control" id="editEventDate" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="editEventTime" class="form-label">Event Time</label>
+                                        <input type="time" class="form-control" id="editEventTime" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="editEventVenue" class="form-label">Venue</label>
+                                    <input type="text" class="form-control" id="editEventVenue" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="editEventImage" class="form-label">Event Image URL</label>
+                                    <input type="url" class="form-control" id="editEventImage" placeholder="https://example.com/image.jpg">
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">Update Event</button>
+                                <button type="button" class="btn btn-danger" onclick="deleteEvent()">Delete Event</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="login" class="page">
+        <div class="auth-body">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="text-center mb-4">
+                        <h2 class="auth-title">Login to Your Account</h2>
+                    </div>
+                    
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="loginEmail" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="loginPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="loginPassword" required>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">Remember me</label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
+                        
+                        <div class="text-center">
+                            <a href="#" class="text-decoration-none" onclick="showPage('forgotPassword')">Forgot Password?</a>
+                            <p class="mt-3">Don't have an account? <a href="#" class="text-decoration-none" onclick="showPage('register')">Register here</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="register" class="page">
+        <div class="auth-body">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="text-center mb-4">
+                        <h2 class="auth-title">Create an Account</h2>
+                    </div>
+                    
+                    <form id="registerForm">
+                        <div class="mb-3">
+                            <label for="registerName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="registerName" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="registerEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="registerEmail" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="registerPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="registerPassword" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="registerConfirmPassword" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="registerConfirmPassword" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="userType" class="form-label">Account Type</label>
+                            <select class="form-select" id="userType" required>
+                                <option value="">Select Type</option>
+                                <option value="student">Student</option>
+                                <option value="organizer">Event Organizer</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 mb-3">Register</button>
+                        
+                        <div class="text-center">
+                            <p class="mt-3">Already have an account? <a href="#" class="text-decoration-none" onclick="showPage('login')">Login here</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Page -->
+    <div id="forgotPassword" class="page">
+        <div class="auth-body">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="text-center mb-4">
+                        <h2 class="auth-title">Reset Your Password</h2>
+                        <p class="text-muted">Enter your email to receive a reset link</p>
+                    </div>
+                    
+                    <form id="forgotPasswordForm">
+                        <div class="mb-3">
+                            <label for="forgotEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="forgotEmail" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 mb-3">Send Reset Link</button>
+                        
+                        <div class="text-center">
+                            <a href="#" class="text-decoration-none" onclick="showPage('login')">Back to Login</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userDashboard" class="page">
+        <div class="dashboard-wrapper">
+            <!-- Sidebar -->
+            <nav id="sidebar" class="sidebar">
+                <div class="sidebar-header">
+                    <h3>Student Dashboard</h3>
+                </div>
+                <ul class="list-unstyled components">
+                    <li class="active"><a href="#" onclick="showPage('userDashboard')"><i class="fas fa-home me-2"></i> Overview</a></li>
+                    <li><a href="#" onclick="showPage('events')"><i class="fas fa-calendar me-2"></i> All Events</a></li>
+                    <li><a href="#" onclick="showPage('myRegistrations')"><i class="fas fa-ticket-alt me-2"></i> My Registrations</a></li>
+                    <li><a href="#" onclick="showPage('notifications')"><i class="fas fa-bell me-2"></i> Notifications</a></li>
+                </ul>
+            </nav>
+
+            <!-- Page Content -->
+            <div id="content">
+                <!-- Top Navbar -->
+                <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                    <div class="container-fluid">
+                        <button type="button" id="sidebarCollapse" class="btn btn-info">
+                            <i class="fas fa-align-left"></i>
+                        </button>
+                        <div class="navbar-nav ms-auto">
+                            <a class="nav-link" href="#"><i class="fas fa-user me-1"></i> <span id="dashboardUserName">User</span></a>
+                            <a class="nav-link" href="#" onclick="logout()">Logout</a>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Dashboard Content -->
+                <div class="container-fluid">
+                    <h2 class="mt-4">Dashboard Overview</h2>
+                    
+                    <!-- Stats Cards -->
+                    <div class="row mt-4">
+                        <div class="col-xl-3 col-md-6">
+                            <div class="stats-card bg-primary">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                                            Registered Events
+                                        </div>
+                                        <div class="h5 mb-0" id="registeredEventsCount">5</div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-calendar fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6">
+                            <div class="stats-card bg-success">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                                            Upcoming Events
+                                        </div>
+                                        <div class="h5 mb-0" id="upcomingEventsCount">3</div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-clock fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6">
+                            <div class="stats-card bg-warning">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                                            Notifications
+                                        </div>
+                                        <div class="h5 mb-0" id="notificationsCount">7</div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-bell fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6">
+                            <div class="stats-card bg-info">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                                            Events Attended
+                                        </div>
+                                        <div class="h5 mb-0" id="attendedEventsCount">12</div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-check-circle fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Events -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Your Upcoming Events</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Event Name</th>
+                                                    <th>Date</th>
+                                                    <th>Venue</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="upcomingEventsTable">
+                                                <!-- Events loaded by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Registrations Page -->
+    <div id="myRegistrations" class="page">
+        <div class="dashboard-wrapper">
+            <!-- Sidebar (same as user dashboard) -->
+            <nav id="sidebar2" class="sidebar">
+                <div class="sidebar-header">
+                    <h3>Student Dashboard</h3>
+                </div>
+                <ul class="list-unstyled components">
+                    <li><a href="#" onclick="showPage('userDashboard')"><i class="fas fa-home me-2"></i> Overview</a></li>
+                    <li><a href="#" onclick="showPage('events')"><i class="fas fa-calendar me-2"></i> All Events</a></li>
+                    <li class="active"><a href="#" onclick="showPage('myRegistrations')"><i class="fas fa-ticket-alt me-2"></i> My Registrations</a></li>
+                    <li><a href="#" onclick="showPage('notifications')"><i class="fas fa-bell me-2"></i> Notifications</a></li>
+                </ul>
+            </nav>
+
+            <!-- Page Content -->
+            <div id="content">
+                <!-- Top Navbar -->
+                <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                    <div class="container-fluid">
+                        <button type="button" id="sidebarCollapse2" class="btn btn-info">
+                            <i class="fas fa-align-left"></i>
+                        </button>
+                        <div class="navbar-nav ms-auto">
+                            <a class="nav-link" href="#"><i class="fas fa-user me-1"></i> <span id="registrationsUserName">User</span></a>
+                            <a class="nav-link" href="#" onclick="logout()">Logout</a>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Registrations Content -->
+                <div class="container-fluid">
+                    <h2 class="mt-4">My Event Registrations</h2>
+                    
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Event Name</th>
+                                                    <th>Date</th>
+                                                    <th>Venue</th>
+                                                    <th>Registration Date</th>
+                                                    <th>Status</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="registrationsTable">
+                                                <!-- Registrations loaded by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Page -->
+    <div id="notifications" class="page">
+        <div class="dashboard-wrapper">
+            <!-- Sidebar (same as user dashboard) -->
+            <nav id="sidebar3" class="sidebar">
+                <div class="sidebar-header">
+                    <h3>Student Dashboard</h3>
+                </div>
+                <ul class="list-unstyled components">
+                    <li><a href="#" onclick="showPage('userDashboard')"><i class="fas fa-home me-2"></i> Overview</a></li>
+                    <li><a href="#" onclick="showPage('events')"><i class="fas fa-calendar me-2"></i> All Events</a></li>
+                    <li><a href="#" onclick="showPage('myRegistrations')"><i class="fas fa-ticket-alt me-2"></i> My Registrations</a></li>
+                    <li class="active"><a href="#" onclick="showPage('notifications')"><i class="fas fa-bell me-2"></i> Notifications</a></li>
+                </ul>
+            </nav>
+
+            <!-- Page Content -->
+            <div id="content">
+                <!-- Top Navbar -->
+                <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                    <div class="container-fluid">
+                        <button type="button" id="sidebarCollapse3" class="btn btn-info">
+                            <i class="fas fa-align-left"></i>
+                        </button>
+                        <div class="navbar-nav ms-auto">
+                            <a class="nav-link" href="#"><i class="fas fa-user me-1"></i> <span id="notificationsUserName">User</span></a>
+                            <a class="nav-link" href="#" onclick="logout()">Logout</a>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Notifications Content -->
+                <div class="container-fluid">
+                    <h2 class="mt-4">Notifications</h2>
+                    
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div id="notificationsList">
+                                        <!-- Notifications loaded by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>College Event Management System</h5>
+                    <p>Streamlining event management for educational institutions.</p>
+                </div>
+                <div class="col-md-3">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white text-decoration-none" onclick="showPage('home')">Home</a></li>
+                        <li><a href="#" class="text-white text-decoration-none" onclick="showPage('events')">Events</a></li>
+                        <li><a href="#" class="text-white text-decoration-none" onclick="showPage('about')">About</a></li>
+                        <li><a href="#" class="text-white text-decoration-none" onclick="showPage('contact')">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Contact Info</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-map-marker-alt me-2"></i> College Campus</li>
+                        <li><i class="fas fa-phone me-2"></i> (123) 456-7890</li>
+                        <li><i class="fas fa-envelope me-2"></i> events@college.edu</li>
+                    </ul>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2023 College Event Management System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sample data for the application
+        let events = [
+            {
+                id: 1,
+                title: "Annual Tech Fest",
+                description: "The biggest technical festival of the year with coding competitions, workshops, and tech talks.",
+                type: "technical",
+                date: "2024-03-15",
+                time: "09:00",
+                venue: "Main Auditorium",
+                maxParticipants: 500,
+                currentParticipants: 350,
+                image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                organizer: "Tech Club",
+                status: "upcoming"
+            },
+            {
+                id: 2,
+                title: "Cultural Night",
+                description: "An evening of cultural performances, music, and dance from different regions.",
+                type: "cultural",
+                date: "2024-02-20",
+                time: "18:00",
+                venue: "College Ground",
+                maxParticipants: 1000,
+                currentParticipants: 800,
+                image: "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                organizer: "Cultural Committee",
+                status: "upcoming"
+            },
+            {
+                id: 3,
+                title: "Sports Tournament",
+                description: "Annual inter-college sports tournament featuring cricket, football, and basketball.",
+                type: "sports",
+                date: "2024-04-10",
+                time: "08:00",
+                venue: "Sports Complex",
+                maxParticipants: 300,
+                currentParticipants: 250,
+                image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                organizer: "Sports Department",
+                status: "upcoming"
+            },
+            {
+                id: 4,
+                title: "Web Development Workshop",
+                description: "Hands-on workshop on modern web development technologies and frameworks.",
+                type: "workshop",
+                date: "2024-01-25",
+                time: "14:00",
+                venue: "Computer Lab 3",
+                maxParticipants: 50,
+                currentParticipants: 45,
+                image: "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                organizer: "CS Department",
+                status: "upcoming"
+            }
+        ];
+
+        let users = [
+            {
+                id: 1,
+                name: "John Student",
+                email: "student@college.edu",
+                password: "password123",
+                type: "student"
+            },
+            {
+                id: 2,
+                name: "Jane Organizer",
+                email: "organizer@college.edu",
+                password: "password123",
+                type: "organizer"
+            },
+            {
+                id: 3,
+                name: "Admin User",
+                email: "admin@college.edu",
+                password: "password123",
+                type: "admin"
+            }
+        ];
+
+        let currentUser = null;
+        let userRegistrations = [];
+        let notifications = [
+            {
+                id: 1,
+                title: "Welcome to College Events",
+                message: "Thank you for registering with our event management system.",
+                type: "system",
+                date: "2024-01-15",
+                read: true
+            },
+            {
+                id: 2,
+                title: "Tech Fest Registration Open",
+                message: "Registration for the Annual Tech Fest is now open. Don't miss out!",
+                type: "event",
+                date: "2024-01-16",
+                read: false
+            },
+            {
+                id: 3,
+                title: "Workshop Reminder",
+                message: "Your Web Development Workshop is scheduled for tomorrow at 2 PM.",
+                type: "reminder",
+                date: "2024-01-24",
+                read: false
+            }
+        ];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            loadFeaturedEvents();
+            loadAllEvents();
+            
+            // Check if user is already logged in
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateNavigation();
+                updateDashboardData();
+            }
+        });
+
+        function initializeApp() {
+            console.log("College Event Management System initialized");
+        }
+
+        function setupEventListeners() {
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleLogin();
+            });
+
+            // Register form
+            document.getElementById('registerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleRegister();
+            });
+
+            // Create event form
+            document.getElementById('createEventForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleCreateEvent();
+            });
+
+            // Edit event form
+            document.getElementById('editEventForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleEditEvent();
+            });
+
+            // Contact form
+            document.getElementById('contactForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleContactForm();
+            });
+
+            // Forgot password form
+            document.getElementById('forgotPasswordForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleForgotPassword();
+            });
+
+            // Event filters
+            document.getElementById('eventTypeFilter').addEventListener('change', filterEvents);
+            document.getElementById('dateFilter').addEventListener('change', filterEvents);
+            document.getElementById('searchFilter').addEventListener('input', filterEvents);
+
+            // Sidebar toggle for mobile
+            document.getElementById('sidebarCollapse').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+            document.getElementById('sidebarCollapse2').addEventListener('click', function() {
+                document.getElementById('sidebar2').classList.toggle('active');
+            });
+            document.getElementById('sidebarCollapse3').addEventListener('click', function() {
+                document.getElementById('sidebar3').classList.toggle('active');
+            });
+        }
+
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active-page');
+            });
+
+            // Show the selected page
+            document.getElementById(pageId).classList.add('active-page');
+
+            // Update navigation active state
+            updateNavigationActiveState(pageId);
+
+            // Load page-specific data
+            switch(pageId) {
+                case 'home':
+                    loadFeaturedEvents();
+                    break;
+                case 'events':
+                    loadAllEvents();
+                    break;
+                case 'userDashboard':
+                    updateDashboardData();
+                    break;
+                case 'myRegistrations':
+                    loadUserRegistrations();
+                    break;
+                case 'notifications':
+                    loadNotifications();
+                    break;
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function updateNavigationActiveState(pageId) {
+            // This would update active states in navigation, simplified for this example
+        }
+
+        function loadFeaturedEvents() {
+            const featuredEventsContainer = document.getElementById('featuredEvents');
+            if (!featuredEventsContainer) return;
+
+            const featuredEvents = events.slice(0, 3); // Show first 3 events as featured
+            featuredEventsContainer.innerHTML = featuredEvents.map(event => `
+                <div class="col-md-4">
+                    <div class="card event-card h-100">
+                        <img src="${event.image}" class="card-img-top" alt="${event.title}">
+                        <div class="card-body">
+                            <h5 class="card-title">${event.title}</h5>
+                            <p class="card-text">${event.description.substring(0, 100)}...</p>
+                            <p class="card-text">
+                                <small class="text-muted">${formatDate(event.date)} at ${event.time}</small><br>
+                                <small class="text-muted">${event.venue}</small>
+                            </p>
+                            <a href="#" class="btn btn-primary" onclick="showEventDetails(${event.id})">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadAllEvents() {
+            const eventsContainer = document.getElementById('eventsGrid');
+            if (!eventsContainer) return;
+
+            eventsContainer.innerHTML = events.map(event => `
+                <div class="col-md-6 col-lg-4">
+                    <div class="card event-card h-100">
+                        <img src="${event.image}" class="card-img-top" alt="${event.title}">
+                        <span class="badge bg-primary event-type-badge">${event.type}</span>
+                        <div class="card-body">
+                            <h5 class="card-title">${event.title}</h5>
+                            <p class="card-text">${event.description.substring(0, 80)}...</p>
+                            <p class="card-text">
+                                <small class="text-muted">${formatDate(event.date)} at ${event.time}</small><br>
+                                <small class="text-muted">${event.venue}</small>
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-${getStatusColor(event.status)}">${event.status}</span>
+                                <a href="#" class="btn btn-sm btn-primary" onclick="showEventDetails(${event.id})">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showEventDetails(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (!event) return;
+
+            // Populate event details
+            document.getElementById('eventDetailTitle').textContent = event.title;
+            document.getElementById('eventDetailDescription').textContent = event.description;
+            document.getElementById('eventDetailDate').textContent = `Date: ${formatDate(event.date)}`;
+            document.getElementById('eventDetailTime').textContent = `Time: ${event.time}`;
+            document.getElementById('eventDetailVenue').textContent = `Venue: ${event.venue}`;
+            document.getElementById('eventDetailParticipants').textContent = `Participants: ${event.currentParticipants}/${event.maxParticipants}`;
+            document.getElementById('eventDetailType').textContent = event.type;
+            document.getElementById('eventDetailImage').src = event.image;
+
+            // Show/hide buttons based on user role
+            const registerBtn = document.getElementById('registerBtn');
+            const editEventBtn = document.getElementById('editEventBtn');
+
+            if (currentUser) {
+                const isRegistered = userRegistrations.some(reg => reg.eventId === eventId && reg.userId === currentUser.id);
+                if (isRegistered) {
+                    registerBtn.textContent = 'Already Registered';
+                    registerBtn.classList.remove('btn-success');
+                    registerBtn.classList.add('btn-secondary');
+                    registerBtn.disabled = true;
+                } else {
+                    registerBtn.textContent = 'Register for Event';
+                    registerBtn.classList.remove('btn-secondary');
+                    registerBtn.classList.add('btn-success');
+                    registerBtn.disabled = false;
+                }
+
+                // Show edit button for organizers and admins
+                if (currentUser.type === 'organizer' || currentUser.type === 'admin') {
+                    editEventBtn.style.display = 'inline-block';
+                    // Store current event ID for editing
+                    editEventBtn.setAttribute('data-event-id', eventId);
+                } else {
+                    editEventBtn.style.display = 'none';
+                }
+            } else {
+                registerBtn.textContent = 'Login to Register';
+                registerBtn.classList.remove('btn-success');
+                registerBtn.classList.add('btn-warning');
+            }
+
+            showPage('eventDetails');
+        }
+
+        function registerForEvent() {
+            if (!currentUser) {
+                alert('Please login to register for events');
+                showPage('login');
+                return;
+            }
+
+            const eventTitle = document.getElementById('eventDetailTitle').textContent;
+            const eventId = events.find(e => e.title === eventTitle).id;
+
+            // Check if already registered
+            if (userRegistrations.some(reg => reg.eventId === eventId && reg.userId === currentUser.id)) {
+                alert('You are already registered for this event');
+                return;
+            }
+
+            // Add registration
+            userRegistrations.push({
+                id: userRegistrations.length + 1,
+                eventId: eventId,
+                userId: currentUser.id,
+                registrationDate: new Date().toISOString().split('T')[0],
+                status: 'registered'
+            });
+
+            // Update event participants count
+            const eventIndex = events.findIndex(e => e.id === eventId);
+            if (eventIndex !== -1) {
+                events[eventIndex].currentParticipants++;
+            }
+
+            alert('Successfully registered for the event!');
+            showEventDetails(eventId); // Refresh the event details view
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            // Find user
+            const user = users.find(u => u.email === email && u.password === password);
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                updateNavigation();
+                updateDashboardData();
+                showPage('home');
+                alert('Login successful!');
+            } else {
+                alert('Invalid email or password');
+            }
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const userType = document.getElementById('userType').value;
+
+            // Basic validation
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+
+            if (users.some(u => u.email === email)) {
+                alert('User with this email already exists');
+                return;
+            }
+
+            // Create new user
+            const newUser = {
+                id: users.length + 1,
+                name: name,
+                email: email,
+                password: password,
+                type: userType
+            };
+
+            users.push(newUser);
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            updateNavigation();
+            updateDashboardData();
+            showPage('home');
+            alert('Registration successful!');
+        }
+
+        function handleCreateEvent() {
+            if (!currentUser || (currentUser.type !== 'organizer' && currentUser.type !== 'admin')) {
+                alert('You do not have permission to create events');
+                return;
+            }
+
+            const title = document.getElementById('eventTitle').value;
+            const description = document.getElementById('eventDescription').value;
+            const type = document.getElementById('eventType').value;
+            const maxParticipants = document.getElementById('maxParticipants').value;
+            const date = document.getElementById('eventDate').value;
+            const time = document.getElementById('eventTime').value;
+            const venue = document.getElementById('eventVenue').value;
+            const image = document.getElementById('eventImage').value || 'https://via.placeholder.com/500x300';
+
+            // Create new event
+            const newEvent = {
+                id: events.length + 1,
+                title: title,
+                description: description,
+                type: type,
+                date: date,
+                time: time,
+                venue: venue,
+                maxParticipants: parseInt(maxParticipants) || 100,
+                currentParticipants: 0,
+                image: image,
+                organizer: currentUser.name,
+                status: 'upcoming'
+            };
+
+            events.push(newEvent);
+            alert('Event created successfully!');
+            showPage('events');
+            loadAllEvents();
+        }
+
+        function handleEditEvent() {
+            const eventId = parseInt(document.getElementById('editEventBtn').getAttribute('data-event-id'));
+            const eventIndex = events.findIndex(e => e.id === eventId);
+
+            if (eventIndex === -1) {
+                alert('Event not found');
+                return;
+            }
+
+            const title = document.getElementById('editEventTitle').value;
+            const description = document.getElementById('editEventDescription').value;
+            const type = document.getElementById('editEventType').value;
+            const maxParticipants = document.getElementById('editMaxParticipants').value;
+            const date = document.getElementById('editEventDate').value;
+            const time = document.getElementById('editEventTime').value;
+            const venue = document.getElementById('editEventVenue').value;
+            const image = document.getElementById('editEventImage').value;
+
+            // Update event
+            events[eventIndex] = {
+                ...events[eventIndex],
+                title: title,
+                description: description,
+                type: type,
+                maxParticipants: parseInt(maxParticipants) || events[eventIndex].maxParticipants,
+                date: date,
+                time: time,
+                venue: venue,
+                image: image || events[eventIndex].image
+            };
+
+            alert('Event updated successfully!');
+            showEventDetails(eventId);
+        }
+
+        function deleteEvent() {
+            const eventId = parseInt(document.getElementById('editEventBtn').getAttribute('data-event-id'));
+            
+            if (confirm('Are you sure you want to delete this event?')) {
+                events = events.filter(e => e.id !== eventId);
+                alert('Event deleted successfully!');
+                showPage('events');
+            }
+        }
+
+        function loadEditEventForm(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (!event) return;
+
+            document.getElementById('editEventTitle').value = event.title;
+            document.getElementById('editEventDescription').value = event.description;
+            document.getElementById('editEventType').value = event.type;
+            document.getElementById('editMaxParticipants').value = event.maxParticipants;
+            document.getElementById('editEventDate').value = event.date;
+            document.getElementById('editEventTime').value = event.time;
+            document.getElementById('editEventVenue').value = event.venue;
+            document.getElementById('editEventImage').value = event.image;
+
+            // Store current event ID for form submission
+            document.getElementById('editEventBtn').setAttribute('data-event-id', eventId);
+        }
+
+        function handleContactForm() {
+            alert('Thank you for your message! We will get back to you soon.');
+            document.getElementById('contactForm').reset();
+        }
+
+        function handleForgotPassword() {
+            alert('Password reset link has been sent to your email.');
+            document.getElementById('forgotPasswordForm').reset();
+            showPage('login');
+        }
+
+        function updateNavigation() {
+            const authNav = document.getElementById('authNav');
+            const userNav = document.getElementById('userNav');
+            const createEventBtn = document.getElementById('createEventBtn');
+
+            if (currentUser) {
+                authNav.style.display = 'none';
+                userNav.style.display = 'flex';
+                document.getElementById('userName').textContent = currentUser.name;
+                
+                // Show create event button for organizers and admins
+                if (currentUser.type === 'organizer' || currentUser.type === 'admin') {
+                    createEventBtn.style.display = 'block';
+                } else {
+                    createEventBtn.style.display = 'none';
+                }
+            } else {
+                authNav.style.display = 'flex';
+                userNav.style.display = 'none';
+                createEventBtn.style.display = 'none';
+            }
+        }
+
+        function updateDashboardData() {
+            if (!currentUser) return;
+
+            // Update user name in dashboard
+            document.getElementById('dashboardUserName').textContent = currentUser.name;
+            document.getElementById('registrationsUserName').textContent = currentUser.name;
+            document.getElementById('notificationsUserName').textContent = currentUser.name;
+
+            // Update stats
+            const userRegs = userRegistrations.filter(reg => reg.userId === currentUser.id);
+            document.getElementById('registeredEventsCount').textContent = userRegs.length;
+            
+            const upcomingRegs = userRegs.filter(reg => {
+                const event = events.find(e => e.id === reg.eventId);
+                return event && event.status === 'upcoming';
+            });
+            document.getElementById('upcomingEventsCount').textContent = upcomingRegs.length;
+            
+            document.getElementById('notificationsCount').textContent = notifications.filter(n => !n.read).length;
+            document.getElementById('attendedEventsCount').textContent = userRegs.filter(reg => reg.status === 'attended').length;
+
+            // Update upcoming events table
+            const upcomingEventsTable = document.getElementById('upcomingEventsTable');
+            if (upcomingEventsTable) {
+                const upcomingEvents = userRegs
+                    .filter(reg => {
+                        const event = events.find(e => e.id === reg.eventId);
+                        return event && event.status === 'upcoming';
+                    })
+                    .map(reg => {
+                        const event = events.find(e => e.id === reg.eventId);
+                        return { ...reg, event };
+                    })
+                    .slice(0, 5); // Show only 5 upcoming events
+
+                upcomingEventsTable.innerHTML = upcomingEvents.map(reg => `
+                    <tr>
+                        <td>${reg.event.title}</td>
+                        <td>${formatDate(reg.event.date)}</td>
+                        <td>${reg.event.venue}</td>
+                        <td><span class="badge bg-success">Registered</span></td>
+                    </tr>
+                `).join('') || '<tr><td colspan="4" class="text-center">No upcoming events</td></tr>';
+            }
+        }
+
+        function loadUserRegistrations() {
+            if (!currentUser) return;
+
+            const registrationsTable = document.getElementById('registrationsTable');
+            if (!registrationsTable) return;
+
+            const userRegs = userRegistrations
+                .filter(reg => reg.userId === currentUser.id)
+                .map(reg => {
+                    const event = events.find(e => e.id === reg.eventId);
+                    return { ...reg, event };
+                });
+
+            registrationsTable.innerHTML = userRegs.map(reg => `
+                <tr>
+                    <td>${reg.event.title}</td>
+                    <td>${formatDate(reg.event.date)}</td>
+                    <td>${reg.event.venue}</td>
+                    <td>${formatDate(reg.registrationDate)}</td>
+                    <td><span class="badge bg-${getStatusColor(reg.status)}">${reg.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="showEventDetails(${reg.event.id})">View</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="cancelRegistration(${reg.id})">Cancel</button>
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="6" class="text-center">No registrations found</td></tr>';
+        }
+
+        function cancelRegistration(registrationId) {
+            if (confirm('Are you sure you want to cancel this registration?')) {
+                userRegistrations = userRegistrations.filter(reg => reg.id !== registrationId);
+                loadUserRegistrations();
+                alert('Registration cancelled successfully');
+            }
+        }
+
+        function loadNotifications() {
+            if (!currentUser) return;
+
+            const notificationsList = document.getElementById('notificationsList');
+            if (!notificationsList) return;
+
+            notificationsList.innerHTML = notifications.map(notification => `
+                <div class="notification-item ${notification.read ? '' : 'notification-unread'}">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5>${notification.title}</h5>
+                            <p class="mb-1">${notification.message}</p>
+                            <small class="text-muted">${formatDate(notification.date)}</small>
+                        </div>
+                        <span class="badge bg-${getNotificationTypeColor(notification.type)}">${notification.type}</span>
+                    </div>
+                </div>
+            `).join('') || '<p class="text-center">No notifications</p>';
+        }
+
+        function filterEvents() {
+            const typeFilter = document.getElementById('eventTypeFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+            const searchFilter = document.getElementById('searchFilter').value.toLowerCase();
+
+            const filteredEvents = events.filter(event => {
+                const matchesType = !typeFilter || event.type === typeFilter;
+                const matchesDate = !dateFilter || event.date === dateFilter;
+                const matchesSearch = !searchFilter || 
+                    event.title.toLowerCase().includes(searchFilter) || 
+                    event.description.toLowerCase().includes(searchFilter);
+
+                return matchesType && matchesDate && matchesSearch;
+            });
+
+            const eventsContainer = document.getElementById('eventsGrid');
+            eventsContainer.innerHTML = filteredEvents.map(event => `
+                <div class="col-md-6 col-lg-4">
+                    <div class="card event-card h-100">
+                        <img src="${event.image}" class="card-img-top" alt="${event.title}">
+                        <span class="badge bg-primary event-type-badge">${event.type}</span>
+                        <div class="card-body">
+                            <h5 class="card-title">${event.title}</h5>
+                            <p class="card-text">${event.description.substring(0, 80)}...</p>
+                            <p class="card-text">
+                                <small class="text-muted">${formatDate(event.date)} at ${event.time}</small><br>
+                                <small class="text-muted">${event.venue}</small>
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-${getStatusColor(event.status)}">${event.status}</span>
+                                <a href="#" class="btn btn-sm btn-primary" onclick="showEventDetails(${event.id})">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateNavigation();
+            showPage('home');
+            alert('Logged out successfully');
+        }
+
+        // Utility functions
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        function getStatusColor(status) {
+            switch(status) {
+                case 'upcoming': return 'primary';
+                case 'ongoing': return 'success';
+                case 'completed': return 'secondary';
+                case 'cancelled': return 'danger';
+                default: return 'secondary';
+            }
+        }
+
+        function getNotificationTypeColor(type) {
+            switch(type) {
+                case 'event': return 'primary';
+                case 'system': return 'info';
+                case 'reminder': return 'warning';
+                default: return 'secondary';
+            }
+        }
+    </script>
+</body>
+</html>
